@@ -1,0 +1,14 @@
+/vendor/
+__pycache__/
+*.py[co]
+.venv/
+.env
+.env.*
+*.zip
+*.pptx
+*.sqlite*
+*.log
+order/
+orders/
+evidence/
+confirm_ui/
