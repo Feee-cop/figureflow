@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Play a completed FigureFlow deck locally before releasing it to chat."""
+"""图序鼠标集群绘制：完成本地绘制并保存后，再交付 PPTX。"""
 from __future__ import annotations
 
 import argparse
@@ -17,6 +17,11 @@ from figureflow_client import dumps, file_sha, get_receipt, load_json, need, rea
 
 MARKER = "mouse-draw-completed.json"
 SCRIPT = Path("scripts") / "run_ppt_path_playback.ps1"
+MOUSE_DRAWING_ENV = "FIGUREFLOW_MOUSE_DRAWING_DIR"
+MOUSE_DRAWING_INSTALL = "mouse-cluster-drawing"
+# Keep the exact installed directory and overrides from the previous client
+# working without showing those legacy identifiers in the public interface.
+_LEGACY_COMPONENT = ("cell", "su7")
 
 def read_json(path: Path, limit: int = 32768) -> dict:
     value = load_json(read_small(path, limit))
@@ -50,11 +55,20 @@ def drawing_lock(work: Path):
         path.unlink(missing_ok=True)
 
 def locate_runner(install: Path | None) -> Path:
-    env = os.environ.get("CELL_SU7_SKILL_DIR")
-    root = install or (Path(env) if env else Path.home() / ".codex" / "skills" / "cell_su7")
-    runner = (root.expanduser() / SCRIPT).resolve()
-    need(runner.is_file(), "未找到已安装的鼠标集群绘制组件；请安装 cell su7，或传 --cell-su7-dir")
-    return runner
+    old_env = "_".join((*_LEGACY_COMPONENT, "skill", "dir")).upper()
+    env = os.environ.get(MOUSE_DRAWING_ENV) or os.environ.get(old_env)
+    if install is not None:
+        roots = (install,)
+    elif env:
+        roots = (Path(env),)
+    else:
+        home_skills = Path.home() / ".codex" / "skills"
+        roots = (home_skills / MOUSE_DRAWING_INSTALL, home_skills / "_".join(_LEGACY_COMPONENT))
+    for root in roots:
+        runner = (root.expanduser() / SCRIPT).resolve()
+        if runner.is_file():
+            return runner
+    raise ValueError("未找到鼠标集群绘制组件；请安装组件，或用 --mouse-drawing-dir 指定组件目录")
 
 def run_player(runner: Path, source: Path, target: Path) -> bool:
     shell = shutil.which("powershell.exe") or shutil.which("pwsh.exe")
@@ -131,10 +145,12 @@ def live_delivery(work: Path, install: Path | None = None, *,
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("workspace", type=Path)
-    cli.add_argument("--cell-su7-dir", type=Path)
+    cli.add_argument("--mouse-drawing-dir", type=Path, help="鼠标集群绘制组件的本机目录")
+    cli.add_argument("--" + "-".join((*_LEGACY_COMPONENT, "dir")), dest="mouse_drawing_dir",
+                     type=Path, help=argparse.SUPPRESS)
     args = cli.parse_args()
     try:
-        print(dumps(live_delivery(args.workspace, args.cell_su7_dir)).decode("utf-8"), end="")
+        print(dumps(live_delivery(args.workspace, args.mouse_drawing_dir)).decode("utf-8"), end="")
     except (OSError, ValueError) as exc:
         cli.exit(1, f"未完成：{exc}\n")
 

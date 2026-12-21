@@ -1,12 +1,14 @@
+import os
 from pathlib import Path
 import hashlib
 import json
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
-from figureflow_mouse_delivery import live_delivery, MARKER
+from figureflow_mouse_delivery import live_delivery, locate_runner, MARKER, MOUSE_DRAWING_ENV
 from figureflow_client import file_sha
 
 JOB = "ffj_" + "a" * 32
@@ -18,7 +20,7 @@ class MouseDeliveryTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.work = self.root / "order"
         self.work.mkdir()
-        self.install = self.root / "cell_su7"
+        self.install = self.root / "mouse-cluster-drawing"
         (self.install / "scripts").mkdir(parents=True)
         (self.install / "scripts/run_ppt_path_playback.ps1").write_text("# fake")
         (self.work / "layout.json").write_text("{}")
@@ -35,6 +37,25 @@ class MouseDeliveryTests(unittest.TestCase):
             "endpoint":"https://figureflow.fig-svg.top","idempotency_key":"b"*32
         }))
         (self.work / "completed.json").write_text(json.dumps(self.ready))
+
+    def test_canonical_environment_override_and_explicit_path(self):
+        with patch.dict(os.environ, {MOUSE_DRAWING_ENV: str(self.install)}, clear=True):
+            self.assertEqual(locate_runner(None), (self.install / "scripts/run_ppt_path_playback.ps1").resolve())
+            with self.assertRaisesRegex(ValueError, "--mouse-drawing-dir"):
+                locate_runner(self.root / "missing")
+
+    def test_default_lookup_supports_new_and_existing_installations(self):
+        installed = self.root / ".codex" / "skills"
+        fresh_root = installed / self.install.name
+        legacy_root = installed / "_".join(("cell", "su7"))
+        script = Path("scripts/run_ppt_path_playback.ps1")
+        (legacy_root / script.parent).mkdir(parents=True)
+        (legacy_root / script).write_text("# existing")
+        with patch.object(Path, "home", return_value=self.root), patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(locate_runner(None), (legacy_root / script).resolve())
+            (fresh_root / script.parent).mkdir(parents=True)
+            (fresh_root / script).write_text("# canonical")
+            self.assertEqual(locate_runner(None), (fresh_root / script).resolve())
 
     def test_no_file_delivered_before_live_completed_and_retry_is_once(self):
         calls=[]
