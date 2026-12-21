@@ -21,6 +21,8 @@ python scripts/figureflow_client.py status order.json
 
 ## 客户页数确认、提交与续查
 
+新订单按确认的 PPT 页数收费：1–12 页整单 ¥8.00；第 13 页起，超出 12 页的部分每页加 ¥1.00（13 页 ¥9.00，24 页 ¥20.00）。服务端决定每笔订单的实际预占和扣除；现有订单以自身回执和服务端保存的金额为准，客户端不会按新价重算。
+
 取证并生成含暂定页数的 manifest 后，先启动原版 PPT Master 两步契约：
 
     python scripts/figureflow_pptmaster_contract.py ./evidence ./figureflow-order
