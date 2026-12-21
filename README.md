@@ -14,6 +14,7 @@
 1. 在图序官网联系充值。确认到账后领取密钥；**使用图序 Skill 需要额度**。
 2. 在 DeepSeek、WorkBuddy 等支持 Skill 的国产 AI 工具中配置图序 Skill 和密钥。
 3. 上传图文丰富的论文 PDF。已提交的订单可照常查询，不用重传。
+4. Windows 桌面 PowerPoint 收到返还结果后先做[鼠标集群绘制](references/mouse-cluster-drawing.md)，画完才在对话框收到可编辑 PPT。
 
 **Codex 用户**：可以搜索 `scientific-paper-ppt` Skill。
 
