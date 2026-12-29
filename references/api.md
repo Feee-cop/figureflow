@@ -12,6 +12,8 @@
 {"schema":1,"title":"论文题名","page_count":12,"figures":[{"file":"assets/fig2a.png","source":"PDF 第 5 页，Fig. 2a"}]}
 ```
 
+**没有密钥或额度不足：** 前往[图序官网](https://figureflow.fig-svg.top/) 获取密钥或充值。密钥需安全配置到 FIGUREFLOW_KEY，禁止在命令、回执、日志里输出明文；充值到账后运行 balance 核对额度。用户自行处理充值，客户端不代付、不新建重复订单。
+
 在实际使用的 shell 中提前通过安全方式设置 `FIGUREFLOW_KEY`；这里不展示明文密钥录入命令。如果不是本机预览，设置操作者已核实的 `FIGUREFLOW_URL`。命令中的文件名按当前工作目录替换：
 
 ```text

@@ -192,7 +192,7 @@ class NoRedirect(HTTPRedirectHandler):
 def request(base, path, payload=None, idem=None, *, timeout=60):
     origin, local = endpoint(base)
     key = os.getenv("FIGUREFLOW_KEY", "").strip()
-    need(bool(TOKEN.fullmatch(key)), "请通过环境变量 FIGUREFLOW_KEY 提供密钥")
+    need(bool(TOKEN.fullmatch(key)), "请通过环境变量 FIGUREFLOW_KEY 提供有效密钥；没有密钥请访问图序官网 https://figureflow.fig-svg.top/ 获取密钥")
     headers = {"Authorization": "Bearer " + key, "Accept": "application/json",
                "User-Agent": "FigureFlow-Client/1.6"}
     if payload is not None:
@@ -207,8 +207,8 @@ def request(base, path, payload=None, idem=None, *, timeout=60):
     except HTTPError as err:
         # Do not print a server response that could echo a credential or malicious content.
         hints = {
-            401: "密钥未发放或无效",
-            402: "可用额度不足",
+            401: "密钥未发放或无效，请访问图序官网 https://figureflow.fig-svg.top/ 获取或核对密钥",
+            402: "可用额度不足，请前往图序官网 https://figureflow.fig-svg.top/ 充值；到账后重新查询额度",
             403: "访问请求被拒绝。请确认公网地址，若仍失败只需向客服提供错误码和 Ray ID。",
             404: "任务不存在或当前密钥无权读取",
             413: "上传 ZIP 不得超过 48 MiB",
